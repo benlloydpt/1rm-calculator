@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1RM Calculator — BLSC Performance Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #1a1a1a;
+      --text: #f0f0f0;
+      --muted: #888;
+      --border: rgba(255,255,255,0.08);
+      --card: #1a1a1a;
+      --input-bg: #111;
+      --divider: rgba(255,255,255,0.06);
+      --blue: #2d7ee0;
+      --cyan: #00fff0;
+      --table-alt: rgba(255,255,255,0.03);
+      --highlight-row: rgba(45,126,224,0.12);
+    }
+    body.light {
+      --bg: #f4f4f4;
+      --surface: #ffffff;
+      --text: #111111;
+      --muted: #777;
+      --border: rgba(0,0,0,0.1);
+      --card: #ffffff;
+      --input-bg: #f9f9f9;
+      --divider: rgba(0,0,0,0.07);
+      --table-alt: rgba(0,0,0,0.02);
+      --highlight-row: rgba(45,126,224,0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      background: #2d7ee0;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-mark svg { width: 22px; height: 22px; }
+    .logo-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .logo-name span { color: #2d7ee0; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .back-link {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .back-link:hover { color: #2d7ee0; }
+    .back-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toggle-btn {
+      border-radius: 20px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #f0f0f0;
+    }
+    .toggle-btn:hover { border-color: #2d7ee0 !important; color: #2d7ee0 !important; }
+    .toggle-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── Page layout ── */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+    .page-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(45,126,224,0.1);
+      color: #2d7ee0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      border: 0.5px solid rgba(45,126,224,0.2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .page-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.15;
+    }
+    .page-title span { color: #2d7ee0; }
+    .page-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* ── Calculator card ── */
+    .calc-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .form-grid.three { grid-template-columns: 2fr 1fr 1fr; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .field select,
+    .field input[type="number"] {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .field select:focus,
+    .field input[type="number"]:focus { border-color: #2d7ee0; }
+    .field select option { background: var(--surface); color: var(--text); }
+
+    /* Unit toggle */
+    .unit-toggle {
+      display: flex;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .unit-toggle button {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .unit-toggle button.active {
+      background: #2d7ee0;
+      color: #fff;
+    }
+
+    /* Calculate button */
+    .calc-btn {
+      width: 100%;
+      padding: 13px;
+      background: #2d7ee0;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      transition: opacity 0.2s;
+      margin-top: 4px;
+    }
+    .calc-btn:hover { opacity: 0.88; }
+
+    /* ── Result ── */
+    .result-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 0.5px solid var(--divider);
+    }
+    .result-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .result-number {
+      font-size: 48px;
+      font-weight: 700;
+      color: #2d7ee0;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .result-unit {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .result-meta {
+      text-align: right;
+    }
+    .result-meta .lift-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .result-meta .formula-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Percentage table */
+    .table-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+    .pct-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .pct-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .pct-table th:last-child, .pct-table td:last-child { text-align: right; }
+    .pct-table td {
+      padding: 9px 10px;
+      color: var(--text);
+      border-bottom: 0.5px solid var(--divider);
+    }
+    .pct-table tr:last-child td { border-bottom: none; }
+    .pct-table tr:nth-child(even) td { background: var(--table-alt); }
+    .pct-table tr.highlight td {
+      background: var(--highlight-row);
+      font-weight: 600;
+    }
+    .pct-table tr.highlight td:first-child { color: #2d7ee0; }
+    .pct-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(45,126,224,0.12);
+      color: #2d7ee0;
+      border: 0.5px solid rgba(45,126,224,0.2);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .weight-val { font-weight: 700; color: var(--text); }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 60px;
+      padding: 18px 24px;
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    footer .fb { font-size: 12px; font-weight: 600; color: var(--muted); }
+    footer .fl { display: flex; gap: 14px; }
+    footer .fl a { font-size: 12px; color: var(--muted); text-decoration: none; }
+    footer .fl a:hover { color: #2d7ee0; }
+
+    @media (max-width: 520px) {
+      .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+      .result-top { flex-direction: column; gap: 12px; }
+      .result-meta { text-align: left; }
+      .result-number { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 22 22" fill="none"><path d="M6 4h6.5c2.2 0 3.5 1.1 3.5 2.8 0 1.2-.6 2-1.6 2.4 1.3.4 2.1 1.3 2.1 2.8 0 2-1.4 3-3.8 3H6V4z" fill="white"/></svg>
+      </div>
+      <div class="logo-name"><span>BLSC</span> Performance Hub</div>
+    </a>
+    <div class="header-right">
+      <a href="index.html" class="back-link">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        All tools
+      </a>
+      <button class="toggle-btn" id="toggleBtn" onclick="toggleMode()">
+        <svg id="toggleIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="toggleLabel">Light mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-tag">Strength tool</div>
+    <h1 class="page-title">1RM <span>Calculator</span></h1>
+    <p class="page-sub">Enter a weight you've lifted and how many reps you hit. We'll estimate your one-rep max and give you a full training percentage breakdown.</p>
+
+    <div class="calc-card">
+      <div class="form-grid" style="grid-template-columns: 1fr; margin-bottom: 16px;">
+        <div class="field">
+          <label>Lift</label>
+          <select id="liftSelect">
+            <option value="Squat">Squat</option>
+            <option value="Deadlift">Deadlift</option>
+            <option value="Bench Press">Bench Press</option>
+            <option value="Overhead Press">Overhead Press</option>
+            <option value="Power Clean">Power Clean</option>
+            <option value="Barbell Row">Barbell Row</option>
+            <option value="Front Squat">Front Squat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid three">
+        <div class="field">
+          <label>Weight lifted</label>
+          <input type="number" id="weightInput" placeholder="e.g. 100" min="1" max="1000" />
+        </div>
+        <div class="field">
+          <label>Reps</label>
+          <input type="number" id="repsInput" placeholder="e.g. 5" min="1" max="30" />
+        </div>
+        <div class="field">
+          <label>Unit</label>
+          <div class="unit-toggle">
+            <button id="btnKg" class="active" onclick="setUnit('kg')">kg</button>
+            <button id="btnLbs" onclick="setUnit('lbs')">lbs</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calculate()">Calculate 1RM</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-top">
+        <div>
+          <div class="result-label">Estimated 1RM</div>
+          <div>
+            <span class="result-number" id="resultNumber">—</span>
+            <span class="result-unit" id="resultUnit">kg</span>
+          </div>
+        </div>
+        <div class="result-meta">
+          <div class="lift-name" id="resultLift"></div>
+          <div class="formula-note">Epley formula</div>
+        </div>
+      </div>
+
+      <div class="table-title">Training percentage breakdown</div>
+      <table class="pct-table">
+        <thead>
+          <tr>
+            <th>% of 1RM</th>
+            <th>Training zone</th>
+            <th>Typical rep range</th>
+            <th>Weight</th>
+          </tr>
+        </thead>
+        <tbody id="pctTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <div class="fb">Ben Lloyd Strength & Conditioning</div>
+    <div class="fl">
+      <a href="#">Coaching</a>
+      <a href="#">Contact</a>
+      <a href="#">Instagram</a>
+    </div>
+  </footer>
+
+  <script>
+    var isDark = true;
+    var currentUnit = 'kg';
+
+    var pctRows = [
+      { pct: 95, zone: 'Max strength', reps: '1–2', highlight: false },
+      { pct: 90, zone: 'Max strength', reps: '2–3', highlight: false },
+      { pct: 85, zone: 'Strength', reps: '3–5', highlight: true },
+      { pct: 80, zone: 'Strength', reps: '4–6', highlight: false },
+      { pct: 75, zone: 'Strength / hypertrophy', reps: '6–8', highlight: false },
+      { pct: 70, zone: 'Hypertrophy', reps: '8–10', highlight: false },
+      { pct: 65, zone: 'Hypertrophy', reps: '10–12', highlight: false },
+      { pct: 60, zone: 'Endurance / technique', reps: '12–15', highlight: false },
+      { pct: 55, zone: 'Endurance / technique', reps: '15–20', highlight: false },
+      { pct: 50, zone: 'Warm-up / recovery', reps: '20+', highlight: false },
+    ];
+
+    function setUnit(unit) {
+      currentUnit = unit;
+      document.getElementById('btnKg').classList.toggle('active', unit === 'kg');
+      document.getElementById('btnLbs').classList.toggle('active', unit === 'lbs');
+    }
+
+    function calculate() {
+      var weight = parseFloat(document.getElementById('weightInput').value);
+      var reps = parseInt(document.getElementById('repsInput').value);
+      var lift = document.getElementById('liftSelect').value;
+
+      if (!weight || !reps || weight <= 0 || reps <= 0 || reps > 30) {
+        alert('Please enter a valid weight and rep count (1–30 reps).');
+        return;
+      }
+
+      // Epley formula: 1RM = weight × (1 + reps / 30)
+      var oneRM = weight * (1 + reps / 30);
+      var oneRMRounded = Math.round(oneRM * 2) / 2; // round to nearest 0.5
+
+      document.getElementById('resultNumber').textContent = oneRMRounded;
+      document.getElementById('resultUnit').textContent = currentUnit;
+      document.getElementById('resultLift').textContent = lift;
+
+      var tbody = document.getElementById('pctTableBody');
+      tbody.innerHTML = '';
+
+      pctRows.forEach(function(row) {
+        var w = Math.round((oneRM * row.pct / 100) * 2) / 2;
+        var tr = document.createElement('tr');
+        if (row.highlight) tr.className = 'highlight';
+        tr.innerHTML =
+          '<td>' + row.pct + '%' + (row.highlight ? '<span class="pct-badge">Sweet spot</span>' : '') + '</td>' +
+          '<td>' + row.zone + '</td>' +
+          '<td>' + row.reps + '</td>' +
+          '<td><span class="weight-val">' + w + '</span> ' + currentUnit + '</td>';
+        tbody.appendChild(tr);
+      });
+
+      var card = document.getElementById('resultCard');
+      card.classList.add('visible');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleMode() {
+      isDark = !isDark;
+      var btn = document.getElementById('toggleBtn');
+      var icon = document.getElementById('toggleIcon');
+      var label = document.getElementById('toggleLabel');
+      if (isDark) {
+        document.body.classList.remove('light');
+        btn.style.background = '';
+        btn.style.borderColor = 'rgba(255,255,255,0.15)';
+        btn.style.color = '#f0f0f0';
+        label.textContent = 'Light mode';
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      } else {
+        document.body.classList.add('light');
+        btn.style.background = '#ffffff';
+        btn.style.borderColor = 'rgba(0,0,0,0.2)';
+        btn.style.color = '#111111';
+        label.textContent = 'Dark mode';
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+    }
+
+    // Allow Enter key to trigger calculation
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') calculate();
+    });
+  </script>
+</body>
+</html>
